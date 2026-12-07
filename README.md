@@ -12,24 +12,32 @@
 [scrutinizer_coverage]: https://scrutinizer-ci.com/g/BoletoSimples/boletosimples-php/
 [packagist_license]: https://github.com/BoletoSimples/boletosimples-php/blob/master/LICENSE
 
-Biblioteca PHP para acessar informações do [Boleto Simples](http://boletosimples.com.br) através da [API](http://api.boletosimples.com.br).
+Biblioteca PHP para acessar informações do [Boleto Simples](http://boletosimples.com.br) (Kobana) através da [API](https://api.kobana.com.br).
 
 ## Instalação
 
 ### Requisitos
 
-PHP 7.1 ou superior
+- PHP 7.2.5 ou superior (recomendado PHP 8.x; testado no PHP 8.3)
+- Extensão `ext-json`
+- [Guzzle](https://github.com/guzzle/guzzle) 7.15.2 ou superior (instalado automaticamente pelo Composer)
+
+> **Atenção:** em PHP 7.0 e 7.1 o Composer só consegue instalar o Guzzle 6, que tem vulnerabilidades conhecidas sem correção. Use PHP 7.2.5 ou superior.
 
 ### Usando [Composer](https://getcomposer.org/)
 
-Crie um arquivo chamado `composer.json` com o seguinte conteúdo:
+Adicione o repositório e a dependência ao `composer.json` do seu projeto:
 
 ```json
 {
-  "minimum-stability": "dev",
-  "prefer-stable" : true,
+  "repositories": [
+    {
+      "type": "vcs",
+      "url": "https://github.com/dolalima/boletosimples-php-legagy"
+    }
+  ],
   "require": {
-    "boletosimples/boletosimples": "dev-master"
+    "dolalima/boletosimples": "^1.3"
   }
 }
 ```
@@ -63,6 +71,12 @@ ENV['BOLETOSIMPLES_APP_ID']
 ENV['BOLETOSIMPLES_APP_SECRET']
 ENV['BOLETOSIMPLES_ACCESS_TOKEN']
 ```
+
+### Segurança (TLS)
+
+A partir da versão 1.3.0 o certificado TLS da API é sempre verificado. Antes a verificação era desligada, o que permitia que alguém interceptando a conexão capturasse o `access_token`.
+
+Se as requisições falharem com erro de certificado (por exemplo, `cURL error 60`), o servidor está sem a lista de certificados raiz (CA bundle). Corrija configurando `curl.cainfo` / `openssl.cafile` no `php.ini`, ou instalando o pacote `ca-certificates` do sistema. Não desligue a verificação.
 
 ## Exemplos
 
@@ -240,6 +254,8 @@ $discharge = BoletoSimples\Discharge::create(array (
 
 ## Desenvolvendo
 
+As dependências de desenvolvimento (PHPUnit, php-vcr) exigem PHP 8.1 ou superior.
+
 Instale as dependências
 
     $ composer install
@@ -247,6 +263,20 @@ Instale as dependências
 Rode os testes
 
     $ ./vendor/bin/phpunit
+
+Verifique vulnerabilidades conhecidas nas dependências
+
+    $ composer audit
+
+## Histórico de versões
+
+### 1.3.0
+
+- Compatibilidade com PHP 8 (testado no PHP 8.3, sem avisos de deprecação).
+- Guzzle atualizado para 7.15.2 ou superior, corrigindo vulnerabilidades conhecidas do Guzzle e do `guzzlehttp/psr7`.
+- A verificação do certificado TLS passa a ser obrigatória (veja [Segurança (TLS)](#segurança-tls)).
+- Correção: `Remittance::bulk()` chamava `$response->json()`, que não existe no Guzzle 6/7, e gerava erro fatal.
+- Correção: listagens com resposta vazia ou inválida e cabeçalhos `Link` malformados não geram mais warnings.
 
 ## Licença
 
