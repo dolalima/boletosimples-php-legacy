@@ -25,7 +25,7 @@ class BankBillet extends BaseResource {
     $response = self::sendRequest('GET', 'bank_billets/cnpj_cpf', ['query' => ['q' => $cnpj_cpf]]);
     $collection = [];
     $json = json_decode((string) $response->getBody(), true);
-    foreach ($json as $attributes) {
+    foreach ((is_array($json) ? $json : []) as $attributes) {
       $collection[] = new BankBillet($attributes);
     }
     return $collection;
@@ -38,7 +38,7 @@ class BankBillet extends BaseResource {
     $response = self::sendRequest('GET', 'bank_billets/status', ['query' => ['q' => $status]]);
     $collection = [];
     $json = json_decode((string) $response->getBody(), true);
-    foreach ($json as $attributes) {
+    foreach ((is_array($json) ? $json : []) as $attributes) {
       $collection[] = new BankBillet($attributes);
     }
     return $collection;
@@ -51,7 +51,7 @@ class BankBillet extends BaseResource {
     $response = self::sendRequest('GET', 'bank_billets/our_number', ['query' => ['q' => $our_number]]);
     $collection = [];
     $json = json_decode((string) $response->getBody(), true);
-    foreach ($json as $attributes) {
+    foreach ((is_array($json) ? $json : []) as $attributes) {
       $collection[] = new BankBillet($attributes);
     }
     return $collection;

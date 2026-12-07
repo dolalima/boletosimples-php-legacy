@@ -138,7 +138,7 @@ class BaseResource {
     $response = self::sendRequest('GET', $class::element_name_plural(), ['query' => $params]);
     $collection = [];
     $json = json_decode((string) $response->getBody(), true);
-    foreach ($json as $attributes) {
+    foreach ((is_array($json) ? $json : []) as $attributes) {
       $collection[] = new $class($attributes);
     }
     return $collection;
@@ -178,8 +178,7 @@ class BaseResource {
       'headers' => [
         'User-Agent' => $config->userAgent(),
         'Authorization' => 'Bearer ' . $config->access_token
-      ],
-      'verify' => false
+      ]
     ]);
 
     self::$default_options = ['headers' => ['Content-Type'=> 'application/json'], 'http_errors' => false];

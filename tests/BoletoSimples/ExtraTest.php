@@ -3,6 +3,8 @@
 use PHPUnit\Framework\TestCase;
 
 class ExtraTest extends TestCase {
+  private $subject;
+
   /**
    * @before
    */

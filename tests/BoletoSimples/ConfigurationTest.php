@@ -3,6 +3,8 @@
 use PHPUnit\Framework\TestCase;
 
 class ConfigurationTest extends TestCase {
+  private $subject;
+
 	public function testDefaults () {
     putenv('BOLETOSIMPLES_ENV');
     putenv('BOLETOSIMPLES_APP_ID');

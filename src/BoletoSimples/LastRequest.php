@@ -47,11 +47,10 @@ class LastRequest {
     }
     $links = [];
     foreach (explode(', ', $link_header) as $link) {
-      preg_match('/rel=\"(.*)\"/', $link, $matches);
-      $key = $matches[1];
-      preg_match('/\<(.*)\>/', $link, $matches);
-      $value = $matches[1];
-      $links[$key] = $value;
+      if (!preg_match('/rel=\"(.*)\"/', $link, $rel) || !preg_match('/\<(.*)\>/', $link, $url)) {
+        continue;
+      }
+      $links[$rel[1]] = $url[1];
     }
     return $links;
   }

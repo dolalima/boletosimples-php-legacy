@@ -4,6 +4,8 @@ use PHPUnit\Framework\TestCase;
 use GuzzleHttp\Psr7\Response;
 
 class ResponseErrorTest extends TestCase {
+  private $subject;
+
 
   public function testWithError () {
     $this->expectException(\BoletoSimples\ResponseError::class);

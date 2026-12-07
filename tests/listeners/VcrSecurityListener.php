@@ -19,20 +19,50 @@ class VcrSecurityListener implements TestListener
       ];
     }
 
+    /**
+     * Replaces text in every fixture file without going through a shell,
+     * so values coming from environment variables are never interpreted.
+     */
+    private function replaceInFixtures($search, $replace) {
+      $dir = dirname(__FILE__) . '/../fixtures';
+      if (!is_dir($dir)) {
+        return;
+      }
+      $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
+      foreach ($files as $file) {
+        if (!$file->isFile()) {
+          continue;
+        }
+        $path = $file->getPathname();
+        $content = file_get_contents($path);
+        $updated = str_replace($search, $replace, $content);
+        if ($updated !== $content) {
+          file_put_contents($path, $updated);
+        }
+      }
+    }
+
     public function startTestSuite(TestSuite $suite): void {
+      if ($this->dataChanged !== null) {
+        return;
+      }
       foreach($this->sensitiveData() as $k => $v) {
-        if($v != null) {
-          shell_exec("perl -e \"s/" . $k . "/" . $v . "/g;\" -pi $(find " . dirname (__FILE__) . "/../fixtures -type f)");
+        if($v) {
+          $this->replaceInFixtures($k, $v);
         }
       }
       $this->dataChanged = $this->sensitiveData();
     }
 
     public function endTestSuite(TestSuite $suite): void {
+      if ($this->dataChanged === null) {
+        return;
+      }
       foreach($this->dataChanged as $k => $v) {
-        if($v != null) {
-          shell_exec("perl -e \"s/" . $v . "/" . $k . "/g;\" -pi $(find " . dirname (__FILE__) . "/../fixtures -type f)");
+        if($v) {
+          $this->replaceInFixtures($v, $k);
         }
       }
+      $this->dataChanged = null;
     }
 }

@@ -4,6 +4,8 @@ use PHPUnit\Framework\TestCase;
 use GuzzleHttp\Psr7\Response;
 
 class LastRequestTest extends TestCase {
+  private $subject;
+
 
 	public function testConstructor () {
     $response = new Response(200, [
